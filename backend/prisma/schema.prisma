@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://user:password@db:5432/microlearning"
+}
+
+model User {
+  id       Int      @id @default(autoincrement())
+  email    String   @unique
+  password String
+  role     Role
+  modules  Module[] // ✅ Rückreferenz auf alle Module dieses Users
+  learningModules LearningModule[]
+  versuche Versuch[]
+  punkte    Int      @default(0)
+  level     Int      @default(1)
+  streak           Int       @default(0)
+  lastActiveDate   DateTime? // optional, für erste Aktivität
+  userBadges UserBadge[]
+  userQuests UserQuest[]
+}
+
+model Module {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  department  String
+  createdAt   DateTime @default(now())
+  authorId    Int
+  author      User     @relation(fields: [authorId], references: [id])
+  learners    LearningModule[]
+  abschnitte Abschnitt[] //Relation zu den Abschnitten
+}
+
+model Lerninhalt {
+  id          Int       @id @default(autoincrement())
+  titel       String
+  typ         String    // z.B. "Quiz", "Text", "Video"
+  beschreibung String
+  inhalt      Json    
+  abschnittId Int
+  abschnitt   Abschnitt @relation(fields: [abschnittId], references: [id])
+  reihenfolge Int       @default(0)
+  versuche Versuch[]
+}
+
+model Abschnitt {
+  id       Int     @id @default(autoincrement())
+  titel    String
+  modulId  Int
+  modul    Module  @relation(fields: [modulId], references: [id])
+  lerninhalte Lerninhalt[]
+}
+
+model LearningModule {
+  id        Int    @id @default(autoincrement())
+  student   User   @relation(fields: [studentId], references: [id])
+  studentId Int
+  module    Module @relation(fields: [moduleId], references: [id])
+  moduleId  Int
+
+  @@unique([studentId, moduleId]) //Jeder Student kann ein Modul nur einmal hinzufügen
+}
+
+model Versuch {
+  id            Int         @id @default(autoincrement())
+  user          User        @relation(fields: [userId], references: [id])
+  userId        Int
+  lerninhalt    Lerninhalt  @relation(fields: [lerninhaltId], references: [id])
+  lerninhaltId  Int
+  blocks        Json
+  abgeschlossen Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  wiederholung Boolean @default(false)
+}
+
+model Badge {
+  id      Int       @id @default(autoincrement())
+  name    String
+  icon    String    // z. B. "🏁", "🔥", "📚"
+  userBadges UserBadge[]
+}
+
+model UserBadge {
+  id      Int      @id @default(autoincrement())
+  user    User     @relation(fields: [userId], references: [id])
+  userId  Int
+  badge   Badge    @relation(fields: [badgeId], references: [id])
+  badgeId Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, badgeId]) // verhindert doppelte Badges
+}
+
+model Quest {
+  id          Int          @id @default(autoincrement())
+  text        String
+  ziel        Int          // z. B. 5 Fragen, 1 Versuch etc.
+  typ         String       // "versuche", "fragen", "streak", etc.
+  points      Int          @default(10)
+  createdAt   DateTime     @default(now())
+  userQuests  UserQuest[]
+}
+
+model UserQuest {
+  id           Int       @id @default(autoincrement())
+  user         User      @relation(fields: [userId], references: [id])
+  userId       Int
+  quest        Quest     @relation(fields: [questId], references: [id])
+  questId      Int
+  fortschritt  Int       @default(0)       // Aktueller Fortschritt
+  abgeschlossen Boolean  @default(false)   // Abgeschlossen ja/nein
+  abgeschlossenAm DateTime?
+}
+
+enum Role {
+  student
+  dozent
+}
