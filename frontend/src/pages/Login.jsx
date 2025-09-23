@@ -121,7 +121,7 @@ export default function Login({ setUser }) {
               <input
                 type="email"
                 autoComplete="email"
-                className="mt-1 w-full rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+                className="mt-1 w-full rounded-lg border border-gray-300 bg-gray-50 focus:border-emerald-500 focus:ring-emerald-500 px-3 py-2"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -134,7 +134,7 @@ export default function Login({ setUser }) {
                 <input
                   type={showPw ? "text" : "password"}
                   autoComplete="current-password"
-                  className="w-full rounded-l-lg border-0 focus:ring-0 px-3 py-2"
+                  className="w-full rounded-l-lg border-0 bg-transparent focus:ring-0 px-3 py-2"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required

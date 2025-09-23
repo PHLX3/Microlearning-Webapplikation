@@ -7,6 +7,7 @@ export default function EditLerninhalt() {
   const [titel, setTitel] = useState('');
   const [typ, setTyp] = useState('');
   const [blocks, setBlocks] = useState([]);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -45,18 +46,28 @@ export default function EditLerninhalt() {
 
   const handleSave = async () => {
     const token = localStorage.getItem('token');
-    await fetch(`/api/lerninhalte/${lerninhaltId}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + token
-      },
-      body: JSON.stringify({
-        titel,
-        typ,
-        inhalt: JSON.stringify(blocks)
-      })
-    });
+    try{
+      const res = await fetch(`/api/lerninhalte/${lerninhaltId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token
+        },
+        body: JSON.stringify({
+          titel,
+          typ,
+          inhalt: JSON.stringify(blocks)
+        })
+      });
+      if (!res.ok) throw new Error("Fehler beim Speichern");
+
+      setMessage("✅ Speicherung erfolgreich!");
+      setTimeout(() => setMessage(""), 3000);
+    } catch (err) {
+    console.error("Speichern fehlgeschlagen:", err);
+    setMessage("❌ Fehler beim Speichern!");
+    setTimeout(() => setMessage(""), 3000);
+    }
   };
 
   return (
@@ -379,6 +390,9 @@ export default function EditLerninhalt() {
       <button onClick={handleSave} className="bg-blue-600 text-white px-4 py-2 rounded">
         Speichern
       </button>
+      {message && (
+        <p className="mt-3 text-sm font-medium text-emerald-700">{message}</p>
+      )}
     </div>
     </div>
   );

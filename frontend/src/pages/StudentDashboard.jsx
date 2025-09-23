@@ -185,7 +185,7 @@ export default function StudentDashboard({ user, newBadges }) {
         </div>
 
         {/* Optionale Mini-Stats unter der Karte */}
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="mt-4 hidden md:grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Stat icon="🔥" label="Lern‑Streak" value={`${user.streak} ${user.streak === 1 ? 'Tag' : 'Tage'}`} />
           <Stat icon="🏆" label="Aktuelles Level" value={user.level} />
           <Stat icon="⏫" label="Punkte bis Level‑Up" value={remaining} />
@@ -242,7 +242,7 @@ export default function StudentDashboard({ user, newBadges }) {
       </section>
 
        {/* Badges */}   
-      <section className="mt-10">
+      <section className="mt-10 max-w-6xl mx-auto">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-xl font-semibold text-gray-900">🏅 Deine Badges</h3>
@@ -258,15 +258,17 @@ export default function StudentDashboard({ user, newBadges }) {
           </Link>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-3">
+        <div className="mt-3 flex flex-wrap gap-3 w-full min-w-0">
           {user.badges?.length > 0 ? (
             user.badges.map((badge, i) => <BadgePill key={i} badge={badge} />)
           ) : (
-            <EmptyState
-              emoji="✨"
-              title="Noch keine Badges"
-              subtitle="Schließe Module und Quests ab, um Auszeichnungen zu erhalten."
-            />
+            <div className="w-full">
+              <EmptyState
+                emoji="✨"
+                title="Noch keine Badges"
+                subtitle="Schließe Module und Quests ab, um Auszeichnungen zu erhalten."
+              />
+            </div>
           )}
         </div>
       </section>
@@ -292,7 +294,7 @@ export default function StudentDashboard({ user, newBadges }) {
 
       <button
         onClick={() => setShowQuests(true)}
-        className="fixed bottom-6 right-6 z-40 grid place-items-center w-14 h-14 rounded-full bg-emerald-600 text-white shadow-lg ring-1 ring-black/10 hover:bg-emerald-700 transition"
+        className="fixed bottom-24 right-6 z-40 grid place-items-center w-14 h-14 rounded-full bg-emerald-600 text-white shadow-lg ring-1 ring-black/10 hover:bg-emerald-700 transition text-3xl"
         title="Tägliche Quests"
       >
         🎯

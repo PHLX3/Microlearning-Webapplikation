@@ -1,9 +1,23 @@
 import { NavLink, Outlet } from "react-router-dom";
-
+import React, { useEffect, useState } from "react";
 export default function AppShell({ refreshUser }) {
+  
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    fetch("/api/me", { headers: { Authorization: "Bearer " + token } })
+      .then(r => r.json())
+      .then(setUser)
+      .catch(() => setUser(null));
+  }, []);  
+
   return (
+    
+    
     <div className="min-h-screen bg-gray-50">
       {/* Topbar (nur Desktop) */}
+      {user?.role === "student" && (
       <header className="hidden md:flex items-center justify-between px-6 h-14 bg-white/80 backdrop-blur ring-1 ring-black/5 sticky top-0 z-40">
         <div className="flex items-center gap-3">
           <span className="text-2xl">🎓</span>
@@ -18,18 +32,23 @@ export default function AppShell({ refreshUser }) {
           {/* <TopLink to="/profile" label="Profil" /> */}
         </nav>
       </header>
-
-      <div className="md:flex md:gap-6 md:px-6">
-        {/* Sidebar (nur Desktop) */}
-        <aside className="hidden md:block w-60 shrink-0 pt-4">
-          <SideNav refreshUser={refreshUser}/>
-        </aside>
-
-        {/* Main Content */}
-        <main className="flex-1 px-4 pb-[76px] md:pb-8 pt-4 md:pt-6 max-w-6xl">
+      )}
+      
+      {user?.role === "student" ? (
+        <div className="md:flex md:gap-6 md:px-6">
+          <aside className="hidden md:block w-60 shrink-0 pt-4">
+            <SideNav refreshUser={refreshUser}/>
+          </aside>
+          <main className="flex-1 px-4 pb-[76px] md:pb-8 pt-4 md:pt-6 max-w-6xl">
+            <Outlet />
+          </main>
+        </div>
+      ) : (
+        <main className="px-4 pb-[76px] md:pb-8 pt-4 md:pt-6 max-w-6xl mx-auto">
           <Outlet />
         </main>
-      </div>
+      )}
+
 
       {/* Bottom Navigation (nur Mobile) */}
       <BottomTabs refreshUser={refreshUser} />
